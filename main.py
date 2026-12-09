@@ -31,7 +31,12 @@ def output_directory():
 
 
 def check_line():
-    """Fail loudly if the line breaks the bounty's gate."""
+    """Fail loudly if the line breaks the bounty's gate.
+
+    It must be non-blank, fit inside the character cap, be a single
+    line, and stay on brief: the punchline has to turn on the Wi-Fi
+    password itself, so the line must name it.
+    """
     text = LINE.strip()
     if not text:
         sys.exit("error: line is empty")
@@ -42,14 +47,25 @@ def check_line():
         )
     if "\n" in LINE or "\r" in LINE:
         sys.exit("error: line must be a single line")
+    if "Wi-Fi" not in text:
+        sys.exit("error: line must be about the Wi-Fi password")
 
 
 def save_line(directory):
-    """Write the line, with a trailing newline, to entry.txt."""
+    """Write the line, with a trailing newline, to entry.txt.
+
+    Then read the file back and confirm it holds exactly the line:
+    a write that silently truncated or mangled the punchline must
+    fail here, not in front of the grader.
+    """
     os.makedirs(directory, exist_ok=True)
     path = os.path.join(directory, OUTPUT_FILE)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(LINE + "\n")
+    with open(path, encoding="utf-8") as handle:
+        saved = handle.read()
+    if saved != LINE + "\n":
+        sys.exit("error: entry.txt does not hold the line as written")
     return path
 
 
